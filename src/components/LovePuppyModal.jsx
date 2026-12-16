@@ -5,7 +5,7 @@ const CRY_MESSAGES = [
   'Do you love me or not?',
   'Wait… why No? Look at my little tears! 🥺',
   'Now I am crying even more… please say Yes! 😭💧',
-  'The No button vanished! Only Yes can heal my heart now! 💖🐾',
+  'Catch me if you can, or just say Yes and make puppy happy! 💖🐾',
 ];
 
 const SWEET_CLOSE_WARNINGS = [
@@ -14,9 +14,40 @@ const SWEET_CLOSE_WARNINGS = [
   'Puppy won’t let you leave without a sweet Yes! 🐾✨',
 ];
 
+function pickRandomScreenPosition(btnWidth, btnHeight, yesRect, prevPos) {
+  const padX = 16;
+  const padY = 24;
+  const maxX = Math.max(padX, window.innerWidth - btnWidth - padX);
+  const maxY = Math.max(padY, window.innerHeight - btnHeight - padY);
+
+  for (let attempt = 0; attempt < 15; attempt += 1) {
+    const x = Math.round(padX + Math.random() * (maxX - padX));
+    const y = Math.round(padY + Math.random() * (maxY - padY));
+
+    const farFromPrev =
+      !prevPos || Math.hypot(x - prevPos.x, y - prevPos.y) > 85;
+    const overlapsYes =
+      yesRect &&
+      x < yesRect.right + 12 &&
+      x + btnWidth > yesRect.left - 12 &&
+      y < yesRect.bottom + 12 &&
+      y + btnHeight > yesRect.top - 12;
+
+    if (farFromPrev && !overlapsYes) {
+      return { x, y };
+    }
+  }
+
+  return {
+    x: Math.round(padX + Math.random() * (maxX - padX)),
+    y: Math.round(padY + Math.random() * (maxY - padY)),
+  };
+}
+
 export default function LovePuppyModal({ isOpen, onClose }) {
   const [mood, setMood] = useState('neutral'); // 'neutral' | 'worried' | 'crying' | 'smiling' | 'ecstatic'
   const [noCount, setNoCount] = useState(0);
+  const [noPos, setNoPos] = useState(null);
   const [closeWarning, setCloseWarning] = useState('');
   const [shakeCount, setShakeCount] = useState(0);
 
@@ -37,6 +68,7 @@ export default function LovePuppyModal({ isOpen, onClose }) {
           if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
           setMood('neutral');
           setNoCount(0);
+          setNoPos(null);
           setCloseWarning('');
           onClose();
         } else {
@@ -68,6 +100,7 @@ export default function LovePuppyModal({ isOpen, onClose }) {
     if (warnTimerRef.current) clearTimeout(warnTimerRef.current);
     setMood('neutral');
     setNoCount(0);
+    setNoPos(null);
     setCloseWarning('');
     onClose();
   };
@@ -103,9 +136,9 @@ export default function LovePuppyModal({ isOpen, onClose }) {
     const yesCy = yesRect.top + yesRect.height / 2;
     const distYes = Math.hypot(e.clientX - yesCx, e.clientY - yesCy);
 
-    // If No button has already vanished (3 clicks), only react to Yes proximity
-    if (noCount >= 3 || !noBtnRef.current) {
-      setMood(distYes < 170 ? 'smiling' : 'crying');
+    // When No button has jumped outside the card, react to pointer near Yes
+    if (noPos !== null || !noBtnRef.current) {
+      setMood(distYes < 170 ? 'smiling' : noCount > 0 ? 'crying' : 'neutral');
       return;
     }
 
@@ -127,16 +160,27 @@ export default function LovePuppyModal({ isOpen, onClose }) {
     }
   };
 
-  const handleNoClick = () => {
-    const nextCount = noCount + 1;
-    setNoCount(nextCount);
-    setMood(nextCount >= 3 ? 'crying' : 'crying');
+  const handleNoClick = (e) => {
+    e.stopPropagation();
+    const btnRect = noBtnRef.current?.getBoundingClientRect();
+    const yesRect = yesBtnRef.current?.getBoundingClientRect();
+    const nextPos = pickRandomScreenPosition(
+      btnRect?.width || 124,
+      btnRect?.height || 46,
+      yesRect,
+      noPos
+    );
+
+    setNoCount((c) => c + 1);
+    setNoPos(nextPos);
+    setMood('crying');
     setCloseWarning('');
     navigator.vibrate?.([12, 24, 12]);
   };
 
   const handleYesClick = () => {
     setCloseWarning('');
+    setNoPos(null);
     setMood('ecstatic');
     navigator.vibrate?.([16, 26, 22]);
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
@@ -145,10 +189,8 @@ export default function LovePuppyModal({ isOpen, onClose }) {
     }, 2000);
   };
 
-  const isNoGone = noCount >= 3;
-  const noScale = noCount === 0 ? 1 : noCount === 1 ? 0.76 : 0.52;
-  const yesBoostScale =
-    noCount === 0 ? 1 : noCount === 1 ? 1.04 : noCount === 2 ? 1.08 : 1.05;
+  const isNoFloating = noPos !== null && mood !== 'ecstatic';
+  const yesBoostScale = noCount > 0 ? 1.05 : 1;
 
   const isSad = mood === 'worried' || mood === 'crying';
   const isHappy = mood === 'smiling' || mood === 'ecstatic';
@@ -585,7 +627,7 @@ export default function LovePuppyModal({ isOpen, onClose }) {
 
         {/* YES / NO Choice Buttons */}
         {mood !== 'ecstatic' ? (
-          <div className={`puppy-actions ${isNoGone ? 'is-no-gone' : ''}`}>
+          <div className={`puppy-actions ${isNoFloating ? 'is-no-gone' : ''}`}>
             <button
               ref={yesBtnRef}
               type="button"
@@ -601,14 +643,11 @@ export default function LovePuppyModal({ isOpen, onClose }) {
               <span>Yes, I Do!</span>
             </button>
 
-            {!isNoGone && (
+            {!isNoFloating && (
               <button
                 ref={noBtnRef}
                 type="button"
-                className={`puppy-no-btn ${isSad ? 'is-highlighted' : ''} ${
-                  noCount === 2 ? 'is-hopping' : ''
-                }`}
-                style={{ transform: `scale(${noScale})` }}
+                className={`puppy-no-btn ${isSad ? 'is-highlighted' : ''}`}
                 onPointerEnter={() =>
                   setMood(noCount > 0 ? 'crying' : 'worried')
                 }
@@ -617,7 +656,7 @@ export default function LovePuppyModal({ isOpen, onClose }) {
                 }
                 onClick={handleNoClick}
               >
-                <span>{noCount > 0 ? 'Still No 😢' : 'No'}</span>
+                <span>No</span>
               </button>
             )}
           </div>
@@ -632,6 +671,27 @@ export default function LovePuppyModal({ isOpen, onClose }) {
           </button>
         )}
       </div>
+
+      {/* Floating No Button jumping to random positions anywhere on the screen */}
+      {isNoFloating && (
+        <button
+          ref={noBtnRef}
+          type="button"
+          className={`puppy-no-btn is-floating ${isSad ? 'is-highlighted' : ''}`}
+          style={{
+            left: `${noPos.x}px`,
+            top: `${noPos.y}px`,
+          }}
+          onPointerEnter={() => setMood('crying')}
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            setMood('crying');
+          }}
+          onClick={handleNoClick}
+        >
+          <span>Still No 😢</span>
+        </button>
+      )}
     </div>
   );
 }

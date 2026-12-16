@@ -4055,6 +4055,13 @@
   border: 1.5px solid var(--border-petal);
 }
 
+.puppy-no-btn.is-floating {
+  position: fixed;
+  z-index: 155;
+  box-shadow: 0 14px 30px -6px rgba(58, 18, 36, 0.42);
+  transition: left 0.24s cubic-bezier(0.22, 1.25, 0.36, 1), top 0.24s cubic-bezier(0.22, 1.25, 0.36, 1), background-color 0.2s ease;
+}
+
 .puppy-no-btn:hover,
 .puppy-no-btn.is-highlighted {
   background: var(--bg-petal);
