@@ -6,9 +6,12 @@
  */
 
 const DB_NAME = 'petal-pearl-gallery-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_NAME = 'custom_photos';
+const AUDIO_STORE_NAME = 'custom_audio';
+const AUDIO_KEY = 'background-song';
 const DELETED_BUILTINS_KEY = 'petal-pearl-deleted-builtins';
+const PHOTO_EDITS_KEY = 'petal-pearl-photo-edits';
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
@@ -23,6 +26,9 @@ function openDatabase() {
       const db = request.result;
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
+        db.createObjectStore(AUDIO_STORE_NAME, { keyPath: 'id' });
       }
     };
 
@@ -99,8 +105,70 @@ export function clearDeletedBuiltInIds() {
   }
 }
 
+export function getPhotoEditsMap() {
+  try {
+    const raw = localStorage.getItem(PHOTO_EDITS_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function savePhotoEditsMap(editsMap) {
+  try {
+    localStorage.setItem(PHOTO_EDITS_KEY, JSON.stringify(editsMap));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function cleanFileTitle(filename) {
   const withoutExt = filename.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
   if (!withoutExt) return 'Captured Moment';
   return withoutExt.charAt(0).toUpperCase() + withoutExt.slice(1);
+}
+
+export async function getCustomSongRecord() {
+  try {
+    const db = await openDatabase();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
+      const store = tx.objectStore(AUDIO_STORE_NAME);
+      const req = store.get(AUDIO_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    return null;
+  }
+}
+
+export async function saveCustomSongRecord(file) {
+  const db = await openDatabase();
+  const record = {
+    id: AUDIO_KEY,
+    filename: file.name,
+    title: cleanFileTitle(file.name),
+    blob: file,
+    updatedAt: Date.now(),
+  };
+  return await new Promise((resolve, reject) => {
+    const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+    const store = tx.objectStore(AUDIO_STORE_NAME);
+    const req = store.put(record);
+    req.onsuccess = () => resolve(record);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function deleteCustomSongRecord() {
+  const db = await openDatabase();
+  return await new Promise((resolve, reject) => {
+    const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+    const store = tx.objectStore(AUDIO_STORE_NAME);
+    const req = store.delete(AUDIO_KEY);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
 }

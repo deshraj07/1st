@@ -469,11 +469,11 @@ export default function PullThreadShowcase({
             >
               <defs>
                 <linearGradient id="silkCordGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#f5aecb" />
-                  <stop offset="52%" stopColor="#e47ba5" />
+                  <stop offset="0%" stopColor="var(--cord-c1)" />
+                  <stop offset="52%" stopColor="var(--cord-c2)" />
                   <stop
                     offset="100%"
-                    stopColor={isReadyToSnap ? '#c44b7b' : '#df78a1'}
+                    stopColor={isReadyToSnap ? 'var(--cord-ready)' : 'var(--cord-c3)'}
                   />
                 </linearGradient>
               </defs>

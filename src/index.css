@@ -1,19 +1,23 @@
 /* ==========================================================================
-   Petal & Pearl — Soft Pinkish Editorial Gallery Theme
-   A curated palette of blush cream, rosewater, petal silk, and deep berry ink
+   Petal & Pearl — Multi-Theme System (Soft Pink, Royal Blue, Midnight Black)
    ========================================================================== */
 
-:root {
-  /* Soft Pink Color Palette */
+:root,
+[data-theme='pink'] {
+  color-scheme: light;
   --bg-blush: #fff7fa;
   --bg-cream: #fffbfc;
   --bg-petal: #fdebf2;
   --bg-rosewater: #fbdbe8;
   --bg-mauve-tint: #f8cde0;
 
-  --surface-glass: rgba(255, 250, 252, 0.78);
+  --surface-glass: rgba(255, 250, 252, 0.8);
   --surface-card: #ffffff;
+  --surface-elevated: rgba(255, 255, 255, 0.86);
   --surface-soft: #fef2f6;
+  --surface-modal: linear-gradient(180deg, #fff9fb 0%, #fff3f7 100%);
+  --frame-grad: linear-gradient(180deg, #ffffff 0%, #fff9fb 100%);
+  --frame-backdrop-grad: linear-gradient(145deg, #fde8f0, #f9d4e3);
 
   --pink-accent: #e57fa7;
   --pink-accent-deep: #c95b87;
@@ -31,17 +35,114 @@
   --shadow-card: 0 18px 44px -18px rgba(164, 72, 110, 0.22);
   --shadow-glow: 0 8px 28px -6px rgba(229, 127, 167, 0.42);
 
-  /* Typography */
+  --body-grad-1: rgba(251, 211, 228, 0.7);
+  --body-grad-2: rgba(255, 226, 236, 0.8);
+  --body-grad-3: rgba(249, 214, 230, 0.55);
+  --blob-1: #f8c4d9;
+  --blob-2: #f7d0e2;
+
+  --cord-c1: #f5aecb;
+  --cord-c2: #e47ba5;
+  --cord-c3: #df78a1;
+  --cord-ready: #c44b7b;
+
   --font-display: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  /* Spacing & Radii */
   --radius-sm: 12px;
   --radius-md: 20px;
   --radius-lg: 28px;
   --radius-pill: 9999px;
 
   --container-max: 1200px;
+}
+
+[data-theme='royal-blue'] {
+  color-scheme: light;
+  --bg-blush: #f3f6ff;
+  --bg-cream: #f8faff;
+  --bg-petal: #e3ebff;
+  --bg-rosewater: #cfdcff;
+  --bg-mauve-tint: #b9cbff;
+
+  --surface-glass: rgba(244, 247, 255, 0.82);
+  --surface-card: #ffffff;
+  --surface-elevated: rgba(255, 255, 255, 0.88);
+  --surface-soft: #eef3ff;
+  --surface-modal: linear-gradient(180deg, #f9fbff 0%, #edf2ff 100%);
+  --frame-grad: linear-gradient(180deg, #ffffff 0%, #f5f8ff 100%);
+  --frame-backdrop-grad: linear-gradient(145deg, #e1e9ff, #c7d6ff);
+
+  --pink-accent: #4169e1;
+  --pink-accent-deep: #2244b8;
+  --pink-accent-soft: #89a6fb;
+  --pink-glow: rgba(65, 105, 225, 0.28);
+
+  --ink-primary: #14224d;
+  --ink-secondary: #374c8a;
+  --ink-muted: #697cb3;
+
+  --border-petal: rgba(65, 105, 225, 0.22);
+  --border-strong: rgba(45, 82, 196, 0.42);
+
+  --shadow-soft: 0 12px 36px -12px rgba(34, 68, 184, 0.16);
+  --shadow-card: 0 18px 44px -18px rgba(27, 56, 158, 0.24);
+  --shadow-glow: 0 8px 28px -6px rgba(65, 105, 225, 0.42);
+
+  --body-grad-1: rgba(188, 208, 255, 0.65);
+  --body-grad-2: rgba(214, 226, 255, 0.78);
+  --body-grad-3: rgba(180, 202, 255, 0.5);
+  --blob-1: #adc2ff;
+  --blob-2: #c5d5ff;
+
+  --cord-c1: #90acff;
+  --cord-c2: #4169e1;
+  --cord-c3: #3458cc;
+  --cord-ready: #1d3ca3;
+}
+
+[data-theme='black'] {
+  color-scheme: dark;
+  --bg-blush: #0d0d12;
+  --bg-cream: #13131b;
+  --bg-petal: #1e1e29;
+  --bg-rosewater: #2a2a38;
+  --bg-mauve-tint: #39394a;
+
+  --surface-glass: rgba(20, 20, 28, 0.84);
+  --surface-card: #171720;
+  --surface-elevated: rgba(25, 25, 34, 0.9);
+  --surface-soft: #22222e;
+  --surface-modal: linear-gradient(180deg, #1b1b25 0%, #13131b 100%);
+  --frame-grad: linear-gradient(180deg, #1d1d27 0%, #15151e 100%);
+  --frame-backdrop-grad: linear-gradient(145deg, #252533, #191923);
+
+  --pink-accent: #e0a4ba;
+  --pink-accent-deep: #c97296;
+  --pink-accent-soft: #f0c2d3;
+  --pink-glow: rgba(224, 164, 186, 0.26);
+
+  --ink-primary: #f7f3f6;
+  --ink-secondary: #cbbbc5;
+  --ink-muted: #958690;
+
+  --border-petal: rgba(232, 190, 210, 0.16);
+  --border-strong: rgba(232, 190, 210, 0.32);
+
+  --shadow-soft: 0 14px 38px -12px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 20px 48px -16px rgba(0, 0, 0, 0.72);
+  --shadow-glow: 0 8px 28px -6px rgba(201, 114, 150, 0.36);
+
+  --body-grad-1: rgba(98, 56, 78, 0.25);
+  --body-grad-2: rgba(58, 52, 88, 0.28);
+  --body-grad-3: rgba(78, 48, 66, 0.22);
+  --blob-1: #3b2434;
+  --blob-2: #242642;
+
+  --cord-c1: #f0c2d3;
+  --cord-c2: #d685a6;
+  --cord-c3: #c97296;
+  --cord-ready: #f4acc7;
 }
 
 *,
@@ -62,12 +163,13 @@ body {
   color: var(--ink-primary);
   background-color: var(--bg-blush);
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(251, 211, 228, 0.7) 0%, transparent 42%),
-    radial-gradient(circle at 88% 18%, rgba(255, 226, 236, 0.8) 0%, transparent 38%),
-    radial-gradient(circle at 50% 85%, rgba(249, 214, 230, 0.55) 0%, transparent 50%);
+    radial-gradient(circle at 12% 10%, var(--body-grad-1) 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, var(--body-grad-2) 0%, transparent 38%),
+    radial-gradient(circle at 50% 85%, var(--body-grad-3) 0%, transparent 50%);
   background-attachment: fixed;
   line-height: 1.5;
   overflow-x: hidden;
+  transition: background-color 0.35s ease, color 0.3s ease;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -90,7 +192,7 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
-/* Custom subtle pink scrollbar */
+/* Custom subtle themed scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
