@@ -420,7 +420,7 @@ function captureGiftScreenshot(item) {
     });
     ctx.fillStyle = '#a67a8e';
     ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(`Petal & Pearl · Claimed ${claimedAt}`, 450, 932);
+    ctx.fillText(`Piguu & Hippi 🐷 · Claimed ${claimedAt}`, 450, 932);
 
     canvas.toBlob((blob) => {
       if (!blob) {

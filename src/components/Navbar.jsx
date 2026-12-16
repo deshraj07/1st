@@ -49,7 +49,7 @@ export default function Navbar({
             <Sparkles size={14} strokeWidth={2.2} />
           </span>
           <span className="nav-brand-text">
-            Petal <span className="nav-brand-amp">&amp;</span> Pearl
+            Piguu <span className="nav-brand-amp">&amp;</span> Hippi 🐷
           </span>
         </button>
 

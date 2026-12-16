@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FolderHeart, RotateCcw, Sparkles, X } from "lucide-react";
+import { RotateCcw, Sparkles, X } from "lucide-react";
 import { loadSerialPhotos } from "./data/galleryData";
 import { loadStaticSong } from "./data/musicData";
 import {
@@ -200,7 +200,7 @@ export default function App() {
       if (!document.hidden) {
         setIsPuppyOpen(true);
       }
-    }, 5000);
+    }, 30000);
 
     return () => clearTimeout(timer);
   }, [isPuppyOpen, isManageOpen, isGiftOpen, lightboxIndex]);
@@ -602,25 +602,9 @@ export default function App() {
       </main>
 
       <footer className="site-footer">
-        <div className="footer-card">
-          <div className="footer-icon">
-            <FolderHeart size={20} />
-          </div>
-          <div className="footer-copy">
-            <strong>
-              Manage Photos Directly in the App — No Database Needed
-            </strong>
-            <p>
-              Use <strong>Manage</strong> to insert or delete photos anytime
-              (saved locally in your browser via IndexedDB), or place serial
-              starter photos in <code>src/photos/</code> (<code>01.jpg</code>,{" "}
-              <code>02.jpg</code>…).
-            </p>
-          </div>
-        </div>
         <p className="footer-credit">
           <Sparkles size={13} aria-hidden="true" />
-          <span>Petal &amp; Pearl · Static Soft-Pink Photo Gallery</span>
+          <span>Piguu &amp; Hippi 🐷 · Static Soft-Pink Photo Gallery</span>
         </p>
       </footer>
 
