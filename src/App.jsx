@@ -188,18 +188,19 @@ export default function App() {
     };
   }, []);
 
-  // Show the cute "Do you love me or not?" puppy popup every 15 seconds when idle
+  // Show the cute "Do you love me or not?" puppy popup at a random interval (30s–60s) when idle
   useEffect(() => {
     const isAnyModalOpen =
       isPuppyOpen || isManageOpen || isGiftOpen || lightboxIndex !== null;
 
     if (isAnyModalOpen) return undefined;
 
+    const randomDelayMs = 30000 + Math.floor(Math.random() * 30001);
     const timer = setTimeout(() => {
       if (!document.hidden) {
         setIsPuppyOpen(true);
       }
-    }, 60000);
+    }, randomDelayMs);
 
     return () => clearTimeout(timer);
   }, [isPuppyOpen, isManageOpen, isGiftOpen, lightboxIndex]);
