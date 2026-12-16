@@ -168,6 +168,130 @@ function drawWrappedText(ctx, text, cx, startY, maxWidth, lineHeight) {
   return y;
 }
 
+function drawVectorHeart(ctx, cx, cy, size, fill, stroke = null) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.beginPath();
+  const s = size;
+  ctx.moveTo(0, s * 0.35);
+  ctx.bezierCurveTo(-s * 0.1, -s * 0.15, -s * 0.95, -s * 0.1, -s * 0.95, s * 0.42);
+  ctx.bezierCurveTo(-s * 0.95, s * 0.88, -s * 0.25, s * 1.18, 0, s * 1.42);
+  ctx.bezierCurveTo(s * 0.25, s * 1.18, s * 0.95, s * 0.88, s * 0.95, s * 0.42);
+  ctx.bezierCurveTo(s * 0.95, -s * 0.1, s * 0.1, -s * 0.15, 0, s * 0.35);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawSparkleStar(ctx, cx, cy, r, fill) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.beginPath();
+  for (let i = 0; i < 4; i += 1) {
+    const a = (i * Math.PI) / 2;
+    const ox = Math.cos(a) * r;
+    const oy = Math.sin(a) * r;
+    const ix = Math.cos(a + Math.PI / 4) * (r * 0.28);
+    const iy = Math.sin(a + Math.PI / 4) * (r * 0.28);
+    if (i === 0) ctx.moveTo(ox, oy);
+    else ctx.lineTo(ox, oy);
+    ctx.lineTo(ix, iy);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSakuraFlower(ctx, cx, cy, r) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  for (let i = 0; i < 5; i += 1) {
+    ctx.save();
+    ctx.rotate((i * Math.PI * 2) / 5);
+    ctx.beginPath();
+    ctx.ellipse(0, -r * 0.55, r * 0.34, r * 0.54, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#f9b2cd';
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffe08a';
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPrizeArtwork(ctx, itemId, cx, cy) {
+  ctx.save();
+  if (itemId === 'ice-cream') {
+    // Waffle cone + strawberry scoop + cherry
+    ctx.beginPath();
+    ctx.moveTo(cx - 32, cy - 4);
+    ctx.lineTo(cx + 32, cy - 4);
+    ctx.lineTo(cx, cy + 58);
+    ctx.closePath();
+    ctx.fillStyle = '#f0b878';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy - 16, 36, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff8bb3';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx - 12, cy - 28, 10, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx + 4, cy - 52, 10, 0, Math.PI * 2);
+    ctx.fillStyle = '#d9284f';
+    ctx.fill();
+  } else if (itemId === 'chocolate') {
+    // Cute unwrapped chocolate bar with pink wrapper
+    drawRoundedRect(ctx, cx - 34, cy - 46, 68, 92, 10);
+    ctx.fillStyle = '#754132';
+    ctx.fill();
+    ctx.fillStyle = '#915543';
+    for (let row = 0; row < 2; row += 1) {
+      for (let col = 0; col < 2; col += 1) {
+        drawRoundedRect(ctx, cx - 26 + col * 28, cy - 38 + row * 24, 24, 19, 4);
+        ctx.fill();
+      }
+    }
+    drawRoundedRect(ctx, cx - 36, cy + 4, 72, 44, 8);
+    ctx.fillStyle = '#ee5d8c';
+    ctx.fill();
+  } else if (itemId === 'chips' || itemId === 'kurkure') {
+    // Snack pouch + heart badge
+    drawRoundedRect(ctx, cx - 36, cy - 46, 72, 92, 14);
+    ctx.fillStyle = itemId === 'chips' ? '#ff7c98' : '#f45b69';
+    ctx.fill();
+    ctx.fillStyle = '#ffe588';
+    ctx.beginPath();
+    ctx.arc(cx, cy + 2, 22, 0, Math.PI * 2);
+    ctx.fill();
+    drawVectorHeart(ctx, cx, cy - 10, 14, '#d92854');
+  } else if (itemId === 'one-kiss' || itemId === 'forehead-kiss') {
+    // Twin overlapping glossy pink/crimson hearts + sparkles
+    drawVectorHeart(ctx, cx - 18, cy - 30, 32, '#f06292', '#ffffff');
+    drawVectorHeart(ctx, cx + 18, cy - 16, 26, '#d81b60', '#ffffff');
+    drawSparkleStar(ctx, cx - 38, cy - 38, 12, '#ffd369');
+    drawSparkleStar(ctx, cx + 38, cy + 30, 10, '#ffd369');
+  } else {
+    // One Hug / Cuddle — warm rosy heart with golden sparkle aura
+    drawVectorHeart(ctx, cx, cy - 38, 44, '#e6497b', '#ffffff');
+    drawVectorHeart(ctx, cx - 10, cy - 22, 18, '#ffb3cb');
+    drawSparkleStar(ctx, cx + 38, cy - 34, 13, '#ffd369');
+    drawSparkleStar(ctx, cx - 40, cy + 26, 11, '#ffd369');
+  }
+  ctx.restore();
+}
+
 function captureGiftScreenshot(item) {
   return new Promise((resolve) => {
     const canvas = document.createElement('canvas');
@@ -234,14 +358,16 @@ function captureGiftScreenshot(item) {
       188
     );
 
-    // Corner sparkles
-    ctx.font = '40px sans-serif';
-    ctx.fillText('✨', 175, 225);
-    ctx.fillText('💕', 725, 225);
-    ctx.fillText('🌸', 175, 920);
-    ctx.fillText('🎉', 725, 920);
+    // Vector corner decorations (100% crisp on iOS & Android)
+    drawSparkleStar(ctx, 175, 222, 20, '#f4b942');
+    drawSparkleStar(ctx, 205, 245, 11, '#f48fb1');
+    drawVectorHeart(ctx, 720, 204, 18, '#f06292');
+    drawVectorHeart(ctx, 742, 222, 11, '#f8bbd0');
+    drawSakuraFlower(ctx, 182, 916, 22);
+    drawSparkleStar(ctx, 722, 914, 18, '#e57fa7');
+    drawVectorHeart(ctx, 694, 918, 11, '#f4acc7');
 
-    // Emoji medallion
+    // Medallion
     ctx.beginPath();
     ctx.arc(450, 355, 96, 0, Math.PI * 2);
     const medalGrad = ctx.createLinearGradient(354, 259, 546, 451);
@@ -253,8 +379,8 @@ function captureGiftScreenshot(item) {
     ctx.strokeStyle = '#ffffff';
     ctx.stroke();
 
-    ctx.font = '92px sans-serif';
-    ctx.fillText(item.emoji, 450, 362);
+    // Crisp vector prize illustration inside medallion
+    drawPrizeArtwork(ctx, item.id, 450, 355);
 
     // Winning prize title
     ctx.fillStyle = '#4a2335';
@@ -274,8 +400,8 @@ function captureGiftScreenshot(item) {
     ctx.font = '500 28px "Plus Jakarta Sans", sans-serif';
     drawWrappedText(ctx, item.note, 450, 642, 560, 42);
 
-    // Voucher footer pill
-    drawRoundedRect(ctx, 190, 795, 520, 68, 34);
+    // Voucher footer pill + vector heart
+    drawRoundedRect(ctx, 175, 795, 550, 68, 34);
     ctx.fillStyle = '#fff0f6';
     ctx.fill();
     ctx.strokeStyle = 'rgba(229, 127, 167, 0.45)';
@@ -284,7 +410,8 @@ function captureGiftScreenshot(item) {
 
     ctx.fillStyle = '#b8295b';
     ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('Show this screenshot to claim your gift 💖', 450, 830);
+    ctx.fillText('Show this screenshot to claim your gift', 432, 830);
+    drawVectorHeart(ctx, 668, 819, 13, '#e54d7e');
 
     // Timestamp & brand
     const claimedAt = new Date().toLocaleString([], {
@@ -612,11 +739,10 @@ export default function GiftSurpriseModal({ isOpen, onClose }) {
                           <div className="gift-history-info">
                             <div className="gift-history-top">
                               <span
-                                className={`gift-history-tag ${
-                                  entry.type === 'punishment'
+                                className={`gift-history-tag ${entry.type === 'punishment'
                                     ? 'is-punishment'
                                     : 'is-treat'
-                                }`}
+                                  }`}
                               >
                                 {entry.type === 'punishment' ? 'Punishment' : 'Treat'}
                               </span>
@@ -652,94 +778,94 @@ export default function GiftSurpriseModal({ isOpen, onClose }) {
             ) : (
               <>
                 <div className="wheel-wrapper">
-              {/* Top Pointer Pin */}
-              <div className="wheel-pointer" aria-hidden="true">
-                <span className="wheel-pointer-pin" />
-              </div>
+                  {/* Top Pointer Pin */}
+                  <div className="wheel-pointer" aria-hidden="true">
+                    <span className="wheel-pointer-pin" />
+                  </div>
 
-              {/* Rotating SVG Wheel */}
-              <div
-                className={`wheel-disc ${isSpinning ? 'is-spinning' : ''}`}
-                style={{ transform: `rotate(${rotation}deg)` }}
-              >
-                <svg viewBox="0 0 320 320" className="wheel-svg">
-                  <circle
-                    cx="160"
-                    cy="160"
-                    r="156"
-                    fill="#fff5f8"
-                    stroke="#d9385a"
-                    strokeWidth="6"
-                  />
-                  {WHEEL_ITEMS.map((item, idx) => {
-                    const startAngle = idx * SLICE_ANGLE;
-                    const endAngle = (idx + 1) * SLICE_ANGLE;
-                    const midAngle = startAngle + SLICE_ANGLE / 2;
-                    const labelPos = polarToCartesian(160, 160, 102, midAngle);
-                    const emojiPos = polarToCartesian(160, 160, 134, midAngle);
+                  {/* Rotating SVG Wheel */}
+                  <div
+                    className={`wheel-disc ${isSpinning ? 'is-spinning' : ''}`}
+                    style={{ transform: `rotate(${rotation}deg)` }}
+                  >
+                    <svg viewBox="0 0 320 320" className="wheel-svg">
+                      <circle
+                        cx="160"
+                        cy="160"
+                        r="156"
+                        fill="#fff5f8"
+                        stroke="#d9385a"
+                        strokeWidth="6"
+                      />
+                      {WHEEL_ITEMS.map((item, idx) => {
+                        const startAngle = idx * SLICE_ANGLE;
+                        const endAngle = (idx + 1) * SLICE_ANGLE;
+                        const midAngle = startAngle + SLICE_ANGLE / 2;
+                        const labelPos = polarToCartesian(160, 160, 102, midAngle);
+                        const emojiPos = polarToCartesian(160, 160, 134, midAngle);
 
-                    return (
-                      <g key={item.id}>
-                        <path
-                          d={createSlicePath(160, 160, 151, startAngle, endAngle)}
-                          fill={item.color}
-                          stroke="#ffffff"
-                          strokeWidth="2"
-                        />
-                        <text
-                          x={emojiPos.x}
-                          y={emojiPos.y}
-                          textAnchor="middle"
-                          dominantBaseline="central"
-                          fontSize="16"
-                          transform={`rotate(${midAngle}, ${emojiPos.x}, ${emojiPos.y})`}
-                        >
-                          {item.emoji}
-                        </text>
-                        <text
-                          x={labelPos.x}
-                          y={labelPos.y}
-                          fill={item.textColor}
-                          textAnchor="middle"
-                          dominantBaseline="central"
-                          fontSize="10.5"
-                          fontWeight="700"
-                          transform={`rotate(${midAngle - 90}, ${labelPos.x}, ${labelPos.y})`}
-                        >
-                          {item.shortLabel}
-                        </text>
-                      </g>
-                    );
-                  })}
-                </svg>
+                        return (
+                          <g key={item.id}>
+                            <path
+                              d={createSlicePath(160, 160, 151, startAngle, endAngle)}
+                              fill={item.color}
+                              stroke="#ffffff"
+                              strokeWidth="2"
+                            />
+                            <text
+                              x={emojiPos.x}
+                              y={emojiPos.y}
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              fontSize="16"
+                              transform={`rotate(${midAngle}, ${emojiPos.x}, ${emojiPos.y})`}
+                            >
+                              {item.emoji}
+                            </text>
+                            <text
+                              x={labelPos.x}
+                              y={labelPos.y}
+                              fill={item.textColor}
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              fontSize="10.5"
+                              fontWeight="700"
+                              transform={`rotate(${midAngle - 90}, ${labelPos.x}, ${labelPos.y})`}
+                            >
+                              {item.shortLabel}
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </svg>
 
-                {/* Center Hub */}
+                    {/* Center Hub */}
+                    <button
+                      type="button"
+                      className="wheel-center-btn"
+                      onClick={handleSpinWheel}
+                      disabled={isSpinning}
+                      aria-label="Spin the wheel"
+                    >
+                      <Heart size={18} fill="currentColor" aria-hidden="true" />
+                      <span>SPIN</span>
+                    </button>
+                  </div>
+                </div>
+
                 <button
                   type="button"
-                  className="wheel-center-btn"
+                  className="gift-spin-cta"
                   onClick={handleSpinWheel}
                   disabled={isSpinning}
-                  aria-label="Spin the wheel"
                 >
-                  <Heart size={18} fill="currentColor" aria-hidden="true" />
-                  <span>SPIN</span>
+                  <RotateCw
+                    size={17}
+                    className={isSpinning ? 'spin-icon-active' : ''}
+                    aria-hidden="true"
+                  />
+                  <span>{isSpinning ? 'Spinning...' : 'Spin the Wheel!'}</span>
                 </button>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              className="gift-spin-cta"
-              onClick={handleSpinWheel}
-              disabled={isSpinning}
-            >
-              <RotateCw
-                size={17}
-                className={isSpinning ? 'spin-icon-active' : ''}
-                aria-hidden="true"
-              />
-              <span>{isSpinning ? 'Spinning...' : 'Spin the Wheel!'}</span>
-            </button>
               </>
             )}
 
@@ -761,9 +887,8 @@ export default function GiftSurpriseModal({ isOpen, onClose }) {
                   </div>
 
                   <span
-                    className={`win-type-pill ${
-                      wonItem.type === 'punishment' ? 'is-punishment' : 'is-treat'
-                    }`}
+                    className={`win-type-pill ${wonItem.type === 'punishment' ? 'is-punishment' : 'is-treat'
+                      }`}
                   >
                     {wonItem.type === 'punishment'
                       ? 'Cute Punishment'

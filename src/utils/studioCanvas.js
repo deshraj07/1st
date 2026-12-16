@@ -294,6 +294,118 @@ function getLayoutRects(layoutId, width, height, padding, hasFooter) {
   ];
 }
 
+function drawVectorHeart(ctx, cx, cy, size, fill) {
+  ctx.save();
+  ctx.translate(cx, cy - size * 0.65);
+  ctx.beginPath();
+  ctx.moveTo(0, size * 0.35);
+  ctx.bezierCurveTo(-size * 0.1, -size * 0.15, -size * 0.95, -size * 0.1, -size * 0.95, size * 0.42);
+  ctx.bezierCurveTo(-size * 0.95, size * 0.88, -size * 0.25, size * 1.18, 0, size * 1.42);
+  ctx.bezierCurveTo(size * 0.25, size * 1.18, size * 0.95, size * 0.88, size * 0.95, size * 0.42);
+  ctx.bezierCurveTo(size * 0.95, -size * 0.1, size * 0.1, -size * 0.15, 0, size * 0.35);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawVectorSticker(ctx, sticker, cx, cy) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(92, 42, 64, 0.25)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 3;
+
+  if (sticker === '💕') {
+    drawVectorHeart(ctx, cx - 10, cy + 2, 18, '#f06292');
+    drawVectorHeart(ctx, cx + 14, cy - 8, 13, '#ff9ec2');
+  } else if (sticker === '🌸') {
+    ctx.translate(cx, cy);
+    for (let i = 0; i < 5; i += 1) {
+      ctx.save();
+      ctx.rotate((i * Math.PI * 2) / 5);
+      ctx.beginPath();
+      ctx.ellipse(0, -14, 9, 14, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#f9a8c9';
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffe08a';
+    ctx.fill();
+  } else if (sticker === '✨') {
+    const drawStar = (x, y, r, color) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.beginPath();
+      for (let i = 0; i < 4; i += 1) {
+        const a = (i * Math.PI) / 2;
+        const ox = Math.cos(a) * r;
+        const oy = Math.sin(a) * r;
+        const ix = Math.cos(a + Math.PI / 4) * (r * 0.28);
+        const iy = Math.sin(a + Math.PI / 4) * (r * 0.28);
+        if (i === 0) ctx.moveTo(ox, oy);
+        else ctx.lineTo(ox, oy);
+        ctx.lineTo(ix, iy);
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    };
+    drawStar(cx - 4, cy + 2, 20, '#ffd466');
+    drawStar(cx + 16, cy - 14, 11, '#ff9ec2');
+  } else if (sticker === '🎀') {
+    ctx.translate(cx, cy);
+    ctx.fillStyle = '#ee6292';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-24, -20, -24, 0);
+    ctx.quadraticCurveTo(-24, 18, 0, 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(24, -20, 24, 0);
+    ctx.quadraticCurveTo(24, 18, 0, 2);
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#d9487a';
+    ctx.beginPath();
+    ctx.moveTo(-2, 4);
+    ctx.lineTo(-14, 22);
+    ctx.moveTo(2, 4);
+    ctx.lineTo(14, 22);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff9ec2';
+    ctx.fill();
+  } else if (sticker === '🦋') {
+    ctx.translate(cx, cy);
+    ctx.fillStyle = '#f282af';
+    ctx.beginPath();
+    ctx.ellipse(-12, -6, 14, 11, -0.45, 0, Math.PI * 2);
+    ctx.ellipse(12, -6, 14, 11, 0.45, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fbc0d8';
+    ctx.beginPath();
+    ctx.ellipse(-9, 10, 10, 8, 0.35, 0, Math.PI * 2);
+    ctx.ellipse(9, 10, 10, 8, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#5c2a40';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 3, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.font = '50px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(sticker, cx, cy);
+  }
+  ctx.restore();
+}
+
 export async function renderStudioCanvas(canvas, config) {
   const {
     mode,
@@ -362,10 +474,7 @@ export async function renderStudioCanvas(canvas, config) {
     }
 
     if (sticker) {
-      ctx.font = '56px sans-serif';
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(sticker, targetW - padding - 18, padding + photoH - 14);
+      drawVectorSticker(ctx, sticker, targetW - padding - 46, padding + photoH - 42);
     }
     return;
   }
@@ -429,13 +538,11 @@ export async function renderStudioCanvas(canvas, config) {
   }
 
   if (sticker) {
-    ctx.font = '52px sans-serif';
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText(
+    drawVectorSticker(
+      ctx,
       sticker,
-      layout.width - Math.max(14, padding) - 10,
-      layout.height - 14
+      layout.width - Math.max(14, padding) - 38,
+      layout.height - 42
     );
   }
 }
