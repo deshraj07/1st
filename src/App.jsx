@@ -149,7 +149,7 @@ export default function App() {
 
     const unlockOnGesture = () => {
       if (!userPausedMusicRef.current && audio.paused) {
-        audio.play().catch(() => {});
+        audio.play().catch(() => { });
       }
     };
 
@@ -178,7 +178,7 @@ export default function App() {
         !userPausedMusicRef.current
       ) {
         wasPlayingBeforeHideRef.current = false;
-        audio.play().catch(() => {});
+        audio.play().catch(() => { });
       }
     };
 
@@ -200,7 +200,7 @@ export default function App() {
       if (!document.hidden) {
         setIsPuppyOpen(true);
       }
-    }, randomDelayMs);
+    }, 5000);
 
     return () => clearTimeout(timer);
   }, [isPuppyOpen, isManageOpen, isGiftOpen, lightboxIndex]);
@@ -483,7 +483,7 @@ export default function App() {
     if (audio.paused) {
       userPausedMusicRef.current = false;
       audio.volume = 0.45;
-      audio.play().catch(() => {});
+      audio.play().catch(() => { });
     } else {
       userPausedMusicRef.current = true;
       audio.pause();

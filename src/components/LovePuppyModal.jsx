@@ -214,9 +214,8 @@ export default function LovePuppyModal({ isOpen, onClose }) {
     >
       <div
         key={`puppy-card-${shakeCount}`}
-        className={`puppy-modal mood-${mood} ${
-          shakeCount > 0 ? 'is-shaking' : ''
-        }`}
+        className={`puppy-modal mood-${mood} ${shakeCount > 0 ? 'is-shaking' : ''
+          }`}
         onClick={(e) => e.stopPropagation()}
         onPointerMove={handleCardPointerMove}
       >
@@ -241,9 +240,8 @@ export default function LovePuppyModal({ isOpen, onClose }) {
             CUTE EXPRESSIVE ANIMATED PUPPY SVG
             ============================================================== */}
         <div
-          className={`puppy-stage mood-${mood} ${
-            noCount > 1 && mood === 'crying' ? 'is-sobbing-hard' : ''
-          }`}
+          className={`puppy-stage mood-${mood} ${noCount > 1 && mood === 'crying' ? 'is-sobbing-hard' : ''
+            }`}
           aria-hidden="true"
         >
           {/* Floating Celebration Hearts when Happy */}
@@ -631,9 +629,8 @@ export default function LovePuppyModal({ isOpen, onClose }) {
             <button
               ref={yesBtnRef}
               type="button"
-              className={`puppy-yes-btn ${
-                mood === 'smiling' ? 'is-highlighted' : ''
-              }`}
+              className={`puppy-yes-btn ${mood === 'smiling' ? 'is-highlighted' : ''
+                }`}
               style={{ transform: `scale(${yesBoostScale})` }}
               onPointerEnter={() => setMood('smiling')}
               onPointerDown={() => setMood('smiling')}
@@ -656,7 +653,7 @@ export default function LovePuppyModal({ isOpen, onClose }) {
                 }
                 onClick={handleNoClick}
               >
-                <span>No</span>
+                <span>No 🥺</span>
               </button>
             )}
           </div>
@@ -689,7 +686,13 @@ export default function LovePuppyModal({ isOpen, onClose }) {
           }}
           onClick={handleNoClick}
         >
-          <span>Still No 😢</span>
+          <span>
+            {noCount === 1
+              ? 'Still No? 😢'
+              : noCount === 2
+                ? 'Really No? 🥺'
+                : 'Catch Me! 💔'}
+          </span>
         </button>
       )}
     </div>
